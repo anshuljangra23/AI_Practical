@@ -1,0 +1,41 @@
+Lab 8: Decision Tree Classifier
+
+CODE:
+# Decision Tree on Iris
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=42)
+
+model = DecisionTreeClassifier(random_state=42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred, target_names=iris.target_names))
+
+plot_tree(model, feature_names=iris.feature_names, class_names=iris.target_names, filled=True)
+plt.show()
+
+pred = model.predict([[5.1, 3.5, 1.4, 0.2]])
+print("Predicted class:", iris.target_names[pred[0]])
+
+# THEORY:
+# A Decision Tree is a supervised learning algorithm that classifies data by asking a series of questions about feature values.
+# Each internal node tests a feature, each branch is an outcome of that test, and each leaf node gives a class label.
+# The tree is built by choosing at each step the split that best separates the classes, using measures such as Gini impurity or Information Gain (entropy).
+# Decision trees are easy to understand and visualise, and they need no feature scaling.
+# However, a deep tree can overfit the training data, so its depth is often limited or the tree is pruned.
+
+# CONCLUSION:
+# In this practical, a Decision Tree classifier was trained on the Iris dataset with an 80-20 train-test split.
+# The model reached 100% accuracy on the test set, and the confusion matrix showed no misclassifications.
+# The tree was drawn using plot_tree, which showed how features such as petal length and petal width were used to split the classes.
+# The trained model correctly predicted the new sample [5.1, 3.5, 1.4, 0.2] as Setosa.
+# The experiment showed that decision trees are accurate, easy to interpret and simple to visualise.

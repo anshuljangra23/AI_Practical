@@ -1,0 +1,40 @@
+Lab 7: K-Nearest Neighbours Classification
+
+CODE:
+# KNN on Iris
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=42, stratify=iris.target)
+
+scaler = StandardScaler()                     # scale features (KNN uses distance)
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred, target_names=iris.target_names))
+
+# THEORY:
+# K-Nearest Neighbours (KNN) is a supervised machine learning algorithm used for classification.
+# It is called a lazy learner because it builds no model during training and simply stores the training data.
+# To classify a new sample, it calculates the distance (usually Euclidean) to all training samples, finds the K closest ones and assigns the majority class among them.
+# Because KNN depends on distances, features should be standardised so that no single feature dominates.
+# The choice of K affects performance: a small K can overfit, while a large K can underfit.
+# Model performance is measured using accuracy, a confusion matrix and a classification report.
+
+# CONCLUSION:
+# In this practical, the KNN classifier was implemented on the Iris dataset using scikit-learn with K = 5.
+# The data was split into 70% training and 30% testing, and the features were standardised using StandardScaler.
+# The model reached an accuracy of about 91.1% on the test set.
+# The confusion matrix showed that Setosa and Versicolor were classified perfectly, while 4 Virginica samples were misclassified as Versicolor.
+# The experiment showed that KNN is a simple and effective classifier when the features are properly scaled.

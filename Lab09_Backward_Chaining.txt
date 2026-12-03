@@ -1,0 +1,35 @@
+Lab 9: Backward Chaining Algorithm
+
+CODE:
+# Backward chaining: start from the goal, prove its premises
+facts = ["fever", "cough"]
+rules = [(["fever", "cough"], "cold")]        # (if these, then this)
+
+def backward_chaining(goal):
+    if goal in facts:
+        return True
+    for premises, conclusion in rules:
+        if conclusion == goal:
+            if all(backward_chaining(p) for p in premises):
+                return True
+    return False
+
+if backward_chaining("cold"):
+    print("Goal 'cold' is proved.")
+else:
+    print("Goal 'cold' cannot be proved.")
+
+# THEORY:
+# Backward Chaining is a goal-driven inference method used in rule-based expert systems.
+# It starts with the goal to be proved and works backwards through the knowledge base.
+# For the goal, the system looks for rules whose conclusion matches it, and then tries to prove each premise of that rule as a new sub-goal.
+# This continues recursively until every sub-goal is either a known fact or cannot be proved.
+# If all the premises are satisfied, the goal is proved true.
+# Backward chaining is efficient when there is a specific goal to check, and it is used in systems such as Prolog and medical diagnosis tools.
+
+# CONCLUSION:
+# In this practical, backward chaining was implemented using a small knowledge base with the facts 'fever' and 'cough' and the rule IF fever AND cough THEN cold.
+# Starting from the goal 'cold', the algorithm found the matching rule and recursively checked its premises against the known facts.
+# Since both premises were facts, the program printed that the goal 'cold' is proved.
+# The experiment showed how goal-driven reasoning checks only the rules relevant to the goal.
+# It also showed how expert systems can reach conclusions logically from facts and rules.

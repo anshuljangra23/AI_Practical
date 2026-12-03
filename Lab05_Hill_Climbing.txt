@@ -1,0 +1,49 @@
+Lab 5: Hill Climbing for Travelling Salesman Problem
+
+CODE:
+# Steepest-ascent hill climbing for TSP
+cities = ['A', 'B', 'C', 'D', 'E']
+dist = [[0, 2, 9, 10, 7],
+        [2, 0, 6, 4, 3],
+        [9, 6, 0, 8, 5],
+        [10, 4, 8, 0, 6],
+        [7, 3, 5, 6, 0]]
+
+def route_cost(route):
+    total = 0
+    for i in range(len(route)):
+        total += dist[route[i]][route[(i + 1) % len(route)]]   # wraps back to start
+    return total
+
+def neighbours(route):
+    result = []
+    for i in range(1, len(route)):           # keep city A fixed at index 0
+        for j in range(i + 1, len(route)):
+            new = route.copy()
+            new[i], new[j] = new[j], new[i]   # swap two cities
+            result.append(new)
+    return result
+
+current = [0, 1, 2, 3, 4]
+while True:
+    best = min(neighbours(current), key=route_cost)
+    if route_cost(best) >= route_cost(current):
+        break                                 # no better neighbour -> stop
+    current = best
+
+print("Route:", " -> ".join(cities[i] for i in current + [0]))
+print("Distance:", route_cost(current))
+
+# THEORY:
+# Hill Climbing is a local search algorithm that starts with a solution and repeatedly moves to a better neighbouring solution.
+# In Steepest-Ascent Hill Climbing, all neighbours of the current solution are evaluated and the best one is chosen.
+# For TSP, a solution is a route, and a neighbour is made by swapping the positions of two cities.
+# The objective function is the total route distance, which the algorithm tries to minimise.
+# The search stops when no neighbour is better than the current route. Hill Climbing is fast and uses little memory, but it can get stuck in a local optimum and miss the global best solution.
+
+# CONCLUSION:
+# In this practical, Steepest-Ascent Hill Climbing was applied to a five-city Travelling Salesman Problem, with city A as the fixed starting point.
+# Starting from the route A-B-C-D-E, the algorithm generated neighbours by swapping two cities and moved to the best improving route.
+# It stopped at the route A -> E -> C -> D -> B -> A, with a total distance of 26.
+# The experiment showed that hill climbing quickly reaches a good solution with little computation.
+# It also showed its main limitation: the result is a local optimum and is not guaranteed to be the best possible route.

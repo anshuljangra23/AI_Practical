@@ -1,0 +1,42 @@
+Lab 3: A* Search Algorithm
+
+CODE:
+# A* search: f(n) = g(n) + h(n)
+import heapq
+
+graph = {'A': {'B': 1, 'C': 3}, 'B': {'D': 3, 'E': 1}, 'C': {'F': 5},
+         'D': {}, 'E': {'F': 2}, 'F': {}}
+h = {'A': 6, 'B': 4, 'C': 5, 'D': 3, 'E': 2, 'F': 0}
+
+def a_star(start, goal):
+    open_list = [(h[start], 0, start, [start])]          # (f, g, node, path)
+    visited = set()
+    while open_list:
+        f, g, node, path = heapq.heappop(open_list)      # lowest f first
+        if node == goal:
+            return path, g
+        if node in visited:
+            continue
+        visited.add(node)
+        for nbr, cost in graph[node].items():
+            new_g = g + cost
+            heapq.heappush(open_list, (new_g + h[nbr], new_g, nbr, path + [nbr]))
+
+path, cost = a_star('A', 'F')
+print("Path:", path)
+print("Cost:", cost)
+
+# THEORY:
+# A* is an informed (heuristic) search algorithm that finds the lowest-cost path from a start node to a goal node.
+# It evaluates each node using f(n) = g(n) + h(n), where g(n) is the actual cost from the start and h(n) is a heuristic estimate of the remaining cost to the goal.
+# A priority queue (min-heap) always expands the node with the smallest f(n) first.
+# A visited set prevents the same node from being expanded again.
+# If the heuristic is admissible, meaning it never overestimates the true cost, A* is guaranteed to find the optimal path.
+# A* combines the strengths of Uniform Cost Search and Greedy Best First Search.
+
+# CONCLUSION:
+# In this practical, the A* algorithm was implemented on a weighted graph with heuristic values for each node.
+# Using a priority queue ordered by f(n) = g(n) + h(n), the algorithm searched for the path from node A to goal node F.
+# The optimal path found was A -> B -> E -> F, with a total cost of 4.
+# The heuristic guided the search towards the goal, so fewer nodes were expanded than in an uninformed search.
+# The experiment showed that A* is both efficient and optimal when an admissible heuristic is used.

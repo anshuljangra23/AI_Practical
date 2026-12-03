@@ -1,0 +1,45 @@
+Lab 10: Bayesian Network for Heart Disease Diagnosis
+
+CODE:
+# Bayesian Network on Cleveland heart disease data
+pip install pgmpy
+import pandas as pd
+from sklearn.preprocessing import KBinsDiscretizer
+from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.inference import VariableElimination
+
+url = "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data"
+cols = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach",
+        "exang", "oldpeak", "slope", "ca", "thal", "target"]
+data = pd.read_csv(url, names=cols, na_values="?").dropna()
+data["target"] = (data["target"] > 0).astype(int)          # 0 = no disease, 1 = disease
+
+# Split age, chol, trestbps into 3 equal-width bins (0, 1, 2)
+kb = KBinsDiscretizer(n_bins=3, encode="ordinal", strategy="uniform")
+data[["age", "chol", "trestbps"]] = kb.fit_transform(data[["age", "chol", "trestbps"]])
+data = data[["age", "sex", "cp", "chol", "fbs", "trestbps", "target"]].astype(int)
+
+# Every attribute points to target
+model = DiscreteBayesianNetwork([("age", "target"), ("sex", "target"), ("cp", "target"),
+                                 ("chol", "target"), ("fbs", "target"), ("trestbps", "target")])
+model.fit(data)                                  # Maximum Likelihood Estimation (default)
+
+infer = VariableElimination(model)
+print("P(Disease | High Cholesterol):")
+print(infer.query(["target"], evidence={"chol": 2}))
+print("P(Disease | Chest Pain=1, FBS=1):")
+print(infer.query(["target"], evidence={"cp": 1, "fbs": 1}))
+
+# THEORY:
+# A Bayesian Network is a probabilistic graphical model that represents variables and their conditional dependencies using a Directed Acyclic Graph (DAG).
+# Each node is a random variable, and each node has a Conditional Probability Distribution (CPD) given its parent nodes.
+# The network parameters can be learned from data using Maximum Likelihood Estimation (MLE), which estimates probabilities from observed frequencies.
+# Inference means calculating the probability of a query variable given some evidence, and it is done here with Variable Elimination.
+# In medical diagnosis, Bayesian networks help estimate the probability of a disease from observed symptoms and test results.
+
+# CONCLUSION:
+# In this practical, a Bayesian Network was built using the Cleveland Heart Disease dataset with the pgmpy library.
+# The continuous attributes age, cholesterol and resting blood pressure were split into three uniform bins, and the target was converted to binary form.
+# The attributes age, sex, chest pain, cholesterol, fasting blood sugar and blood pressure were connected to the target node, and the parameters were learned using MLE.
+# Variable Elimination gave P(Heart Disease | High Cholesterol) = 0.4954 and P(Heart Disease | Chest Pain=1, FBS=1) = 0.4408.
+# The experiment showed how Bayesian networks can be used for probabilistic diagnosis from medical data.

@@ -1,0 +1,49 @@
+Lab 1: Breadth First Search (8-Puzzle Problem)
+
+CODE:
+# BFS for 8-puzzle (0 = empty tile)
+def get_moves(state):
+    blank = state.index(0)
+    moves = []
+    if blank not in [0, 1, 2]: moves.append(blank - 3)   # up
+    if blank not in [6, 7, 8]: moves.append(blank + 3)   # down
+    if blank not in [0, 3, 6]: moves.append(blank - 1)   # left
+    if blank not in [2, 5, 8]: moves.append(blank + 1)   # right
+
+    new_states = []
+    for pos in moves:
+        new = state.copy()
+        new[blank], new[pos] = new[pos], new[blank]      # swap blank with tile
+        new_states.append(new)
+    return new_states
+
+def bfs(start, goal):
+    queue = [start]
+    visited = []
+    while queue:
+        state = queue.pop(0)
+        visited.append(state)
+        print(state)
+        if state == goal:
+            print("success")
+            return
+        for new in get_moves(state):
+            if new not in visited and new not in queue:
+                queue.append(new)
+
+bfs([1,2,3,4,5,6,0,7,8], [1,2,3,4,5,6,7,8,0])
+
+# THEORY:
+# Breadth First Search (BFS) is an uninformed search algorithm that explores a state space level by level, visiting all nodes at the current depth before moving deeper.
+# It uses a FIFO queue to store states waiting to be explored and a visited list to avoid repeating states.
+# In the 8-puzzle problem, a 3x3 board has eight numbered tiles and one blank space, and each move slides a tile into the blank (up, down, left or right).
+# Starting from the initial state, BFS generates all valid next states and checks each one against the goal state.
+# Because it explores the shallowest states first, BFS always finds the solution with the fewest moves.
+# Its drawback is high memory usage, since every state at a level must be stored.
+
+# CONCLUSION:
+# In this practical, Breadth First Search was implemented to solve the 8-puzzle problem.
+# The program generated valid moves of the blank tile and explored states level by level using a queue.
+# For the start state [1,2,3,4,5,6,0,7,8], the goal state [1,2,3,4,5,6,7,8,0] was reached after exploring seven states, and the program printed 'success'.
+# Keeping a list of visited states stopped the search from repeating states and getting stuck in loops.
+# The experiment showed that BFS is complete and finds the shortest solution, but its memory use grows quickly for larger problems.

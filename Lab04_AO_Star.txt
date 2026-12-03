@@ -1,0 +1,54 @@
+Lab 4: AO* Search Algorithm (AND-OR Graph)
+
+CODE:
+# AO* on an AND-OR graph
+# Each node has a list of options; each option is a list of (child, edge_cost) that must ALL be solved (AND)
+graph = {
+    'A': [[('B', 1), ('C', 1)], [('D', 1)]],     # A -> (B AND C)  OR  D
+    'B': [[('E', 1)]],
+    'C': [[('G', 1), ('H', 1)]],
+    'D': [[('I', 8)]],
+}
+h = {'A': 7, 'B': 2, 'C': 3, 'D': 1, 'E': 0, 'G': 0, 'H': 0, 'I': 0}
+solution = {}
+
+def ao_star(node):
+    if node not in graph:                 # leaf node = goal
+        return h[node]
+    best_cost = float('inf')
+    for option in graph[node]:
+        cost = 0
+        for child, edge in option:
+            cost += edge + ao_star(child)
+        if cost < best_cost:
+            best_cost = cost
+            solution[node] = [child for child, edge in option]
+    h[node] = best_cost                   # update heuristic
+    return best_cost
+
+def show(node, depth=0):
+    if node in solution:
+        print("  " * depth + node, "-> AND", solution[node])
+        for child in solution[node]:
+            show(child, depth + 1)
+    else:
+        print("  " * depth + node, "(goal)")
+
+print("Solution cost:", ao_star('A'))
+show('A')
+print("Updated h:", h)
+
+# THEORY:
+# AO* is a best-first search algorithm for AND-OR graphs, where a problem can be broken down into subproblems.
+# An OR node means any one of its options can be chosen, while an AND node means all of its child subproblems must be solved together.
+# Each node has a heuristic value estimating the cost of solving it.
+# AO* expands the most promising option, computes its cost as the sum of edge costs and child costs, and passes the updated values back up to the parent nodes.
+# A node is marked solved when all the children in its best option are solved.
+# The final output is a solution graph rather than a single path.
+
+# CONCLUSION:
+# In this practical, the AO* algorithm was implemented on an AND-OR graph in which node A could be solved either through (B AND C) or through D.
+# The algorithm computed the cost of each option recursively and updated the heuristic values of the nodes.
+# The best solution was A -> AND(B, C), with B -> E and C -> (G AND H), at a total cost of 5.
+# The heuristic values were updated to A=5, B=1, C=2 and D=8, showing that the path through D was more expensive.
+# The experiment showed how AO* chooses the best combination of subproblems in problem-reduction tasks.
